@@ -2330,6 +2330,15 @@ def determine_actions(state: dict, pages: list[dict], args) -> list[dict]:
             if len(o_list) == 1 and len(n_list) == 1:
                 o = o_list[0]
                 n = n_list[0]
+                # A name match alone is not evidence of a move: two notebooks can
+                # each hold a page called "Owkin". Only pair pages that stay in
+                # the same top-level folder (notebook); a cross-notebook page is
+                # left as orphan + new, which keeps the old file and creates a
+                # new one rather than relocating an unrelated note.
+                old_top = Path(o['entry'].get('active_file', '')).parts[:1]
+                new_top = Path(compute_output_path(n['page'], args.vault_mode)).parts[:1]
+                if old_top != new_top:
+                    continue
                 move_actions.append({
                     'type': 'move',
                     'page': n['page'],
